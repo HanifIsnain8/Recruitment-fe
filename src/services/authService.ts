@@ -1,0 +1,30 @@
+import api from "@/lib/axios";
+
+interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+interface LoginResponse {
+  status: string;
+  message: string;
+  access_token: string;
+  data: {
+    userId: string;
+    username: string;
+    email: string;
+    role: "ADMIN" | "APPLICANT";
+    profile: {
+      profileId: string;
+      photoUrl: string;
+      fullName: string;
+      address: string;
+      phoneNumber: string;
+    };
+  };
+}
+
+export async function login(payload: LoginPayload): Promise<LoginResponse> {
+  const res = await api.post("/auth/login", payload);
+  return res.data;
+}
