@@ -84,8 +84,8 @@ export default function UserJobsPage() {
                   key={job.jobId}
                   href={
                     applicationId
-                      ? `/dashboard/user/jobs/${job.jobId}?applicationId=${applicationId}`
-                      : `/dashboard/user/jobs/${job.jobId}`
+                      ? `/dashboard/applicant/jobs/${job.jobId}?applicationId=${applicationId}`
+                      : `/dashboard/applicant/jobs/${job.jobId}`
                   }
                   className="block"
                 >

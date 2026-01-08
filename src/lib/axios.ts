@@ -8,7 +8,6 @@ const api = axios.create({
     }
 });
 
-// 👉 REQUEST INTERCEPTOR (attach token)
 api.interceptors.request.use(
   (config) => {
     const token = getAccessToken();
@@ -22,7 +21,6 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// 👉 RESPONSE INTERCEPTOR (optional)
 api.interceptors.response.use(
   (response) => response,
   (error) => {

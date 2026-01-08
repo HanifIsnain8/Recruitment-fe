@@ -44,8 +44,8 @@ export default function ApplyJobModal({
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
       <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Apply Position</h2>
+        <div className="flex items-center justify-between p-6 border-b bg-gray-100">
+          <h2 className="text-xl text-gray-900 font-semibold">Apply Position</h2>
           <button onClick={onClose}>
             <XMarkIcon className="w-6 h-6 text-gray-500" />
           </button>
@@ -58,7 +58,7 @@ export default function ApplyJobModal({
             { id: "portfolio", label: "Portfolio", field: "portfolio" },
           ].map((item) => (
             <div key={item.id}>
-              <label className="block text-sm font-medium mb-2">
+              <label className="block text-sm text-gray-900 font-medium mb-2">
                 {item.label}
               </label>
 

@@ -6,9 +6,16 @@ import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import dynamic from "next/dynamic";
 import "react-quill-new/dist/quill.snow.css";
-const ReactQuill = dynamic(() => import("react-quill-new"), {
-  ssr: false,
-});
+import { SelectField } from "@/components/ui/SelectField";
+import { mapToOptions } from "@/utils/selectOptions";
+import {
+  EXPERIENCE_LABEL,
+  JOB_TYPE_LABEL,
+  SALARY_TYPE_LABEL,
+} from "@/lib/mappers/job";
+import { QuillField } from "@/components/ui/QuillField";
+import { DateTimeField } from "@/components/ui/DateTimeField";
+import { TagInput } from "@/components/ui/TagInput";
 
 export default function CreateJobPage() {
   const router = useRouter();
@@ -20,11 +27,11 @@ export default function CreateJobPage() {
     responsibilities: "",
     benefits: "",
     endDate: "",
-    jobType: "FULLTIME",
-    salaryType: "NEGOTIABLE",
-    experienceLevel: "ONE_TO_THREE_YEARS",
-    skills: "",
-    benefitsList: "",
+    jobType: "",
+    salaryType: "",
+    experienceLevel: "",
+    skills: [] as string[],
+    benefitsList: [] as string[],
     departmentId: "",
     positionId: "",
   });
@@ -39,12 +46,20 @@ export default function CreateJobPage() {
     setForm({ ...form, departmentId: id, positionId: "" });
   };
 
+  const departmentOptions = departments.map((d) => ({
+    value: d.departmentId,
+    label: d.departmentName,
+  }));
+
+  const positionOptions = positions.map((p: any) => ({
+    value: p.positionId,
+    label: p.positionName,
+  }));
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     await createJob({
       ...form,
-      skills: form.skills.split("\n"),
-      benefitsList: form.benefitsList.split("\n"),
       endDate: new Date(form.endDate).toISOString(),
     });
     router.push("/dashboard/admin/jobs");
@@ -54,7 +69,6 @@ export default function CreateJobPage() {
     <div className="min-h-screen">
       <div className="max-w-7xl mx-auto">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 sm:p-8">
-          {/* Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-gray-900">Add New Job</h1>
             <p className="mt-2 text-sm text-gray-600">
@@ -63,7 +77,6 @@ export default function CreateJobPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Basic Information Section */}
             <div className="space-y-4">
               <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">
                 Basic Information
@@ -73,7 +86,7 @@ export default function CreateJobPage() {
                 <Input
                   type="text"
                   placeholder="Job Title"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                  className="w-full px-4 py-2.5"
                   label="Job Title"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
@@ -81,133 +94,117 @@ export default function CreateJobPage() {
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Job Description <span className="text-red-500">*</span>
-                </label>
-                <div className="bg-white rounded-lg border text-black border-gray-300 overflow-hidden quill-height">
-                  <ReactQuill
-                    theme="snow"
-                    value={form.description}
-                    onChange={(value) =>
-                      setForm({ ...form, description: value })
-                    }
-                  />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <SelectField
+                  label="Department"
+                  required
+                  value={form.departmentId}
+                  placeholder="Select Department"
+                  options={departmentOptions}
+                  onChange={(value) => handleDepartmentChange(value)}
+                />
+
+                <SelectField
+                  label="Position"
+                  required
+                  value={form.positionId}
+                  placeholder="Select Position"
+                  options={positionOptions}
+                  disabled={!form.departmentId}
+                  onChange={(value) => setForm({ ...form, positionId: value })}
+                />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Application Deadline <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="datetime-local"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                  onChange={(e) =>
-                    setForm({ ...form, endDate: e.target.value })
-                  }
+                <DateTimeField
+                  label="Application Deadline"
                   required
+                  value={form.endDate}
+                  onChange={(value) => setForm({ ...form, endDate: value })}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <SelectField
+                  label="Job Type"
+                  required
+                  value={form.jobType}
+                  placeholder="Select Job Type"
+                  options={mapToOptions(JOB_TYPE_LABEL)}
+                  onChange={(value) => setForm({ ...form, jobType: value })}
+                />
+
+                <SelectField
+                  label="Salary Type"
+                  required
+                  value={form.salaryType}
+                  placeholder="Select Salary Type"
+                  options={mapToOptions(SALARY_TYPE_LABEL)}
+                  onChange={(value) => setForm({ ...form, salaryType: value })}
+                />
+
+                <SelectField
+                  label="Experience Level"
+                  required
+                  value={form.experienceLevel}
+                  placeholder="Select Experience Level"
+                  options={mapToOptions(EXPERIENCE_LABEL)}
+                  onChange={(value) =>
+                    setForm({ ...form, experienceLevel: value })
+                  }
                 />
               </div>
             </div>
 
-            {/* Department & Position Section */}
-            <div className="space-y-4">
-              <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">
-                Department & Position
-              </h2>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Department <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition bg-white"
-                    value={form.departmentId}
-                    onChange={(e) => handleDepartmentChange(e.target.value)}
-                    required
-                  >
-                    <option value="">Select Department</option>
-                    {departments.map((d) => (
-                      <option key={d.departmentId} value={d.departmentId}>
-                        {d.departmentName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Position <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
-                    value={form.positionId}
-                    onChange={(e) =>
-                      setForm({ ...form, positionId: e.target.value })
-                    }
-                    disabled={!form.departmentId}
-                    required
-                  >
-                    <option value="">Select Position</option>
-                    {positions.map((p: any) => (
-                      <option key={p.positionId} value={p.positionId}>
-                        {p.positionName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            {/* Job Details Section */}
             <div className="space-y-4">
               <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">
                 Job Details
               </h2>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Responsibilities <span className="text-red-500">*</span>
-                </label>
+              <QuillField
+                label="Job Description"
+                required
+                value={form.description}
+                onChange={(value) => setForm({ ...form, description: value })}
+              />
 
-                <div className="bg-white rounded-lg border text-black border-gray-300 overflow-hidden quill-height">
-                  <ReactQuill
-                    theme="snow"
-                    value={form.responsibilities}
-                    onChange={(value) =>
-                      setForm({ ...form, responsibilities: value })
-                    }
-                  />
-                </div>
-              </div>
+              <QuillField
+                label="Responsibilities"
+                required
+                value={form.responsibilities}
+                onChange={(value) =>
+                  setForm({ ...form, responsibilities: value })
+                }
+              />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Benefits <span className="text-red-500">*</span>
-                </label>
+              <QuillField
+                label="Benefits"
+                required
+                value={form.benefits}
+                onChange={(value) => setForm({ ...form, benefits: value })}
+              />
 
-                <div className="bg-white rounded-lg border text-black border-gray-300 overflow-hidden quill-height">
-                  <ReactQuill
-                    theme="snow"
-                    value={form.benefits}
-                    onChange={(value) =>
-                      setForm({ ...form, benefits: value })
-                    }
-                  />
-                </div>
-              </div>
+              <TagInput
+                label="Skills"
+                required
+                value={form.skills}
+                onChange={(value) => setForm({ ...form, skills: value })}
+              />
 
+              <TagInput
+                label="Benefits"
+                required
+                value={form.benefitsList}
+                onChange={(value) => setForm({ ...form, benefitsList: value })}
+              />
             </div>
 
-            {/* Action Buttons */}
             <div className="flex gap-3 pt-6 border-t">
               <button
                 type="submit"
                 className="flex-1 sm:flex-none px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition"
               >
-                Create Job Posting
+                Posting
               </button>
               <button
                 type="button"

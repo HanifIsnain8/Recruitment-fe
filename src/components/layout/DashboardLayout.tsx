@@ -4,7 +4,7 @@ import { Header } from "@/components/header/Header";
 
 interface DashboardLayoutProps {
   children: ReactNode;
-  role: "user" | "admin";
+  role: "applicant" | "admin";
 }
 
 export function DashboardLayout({ children, role }: DashboardLayoutProps) {

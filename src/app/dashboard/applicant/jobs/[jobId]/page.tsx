@@ -66,7 +66,7 @@ export default function JobDetailPage() {
         className="mb-6 flex items-center gap-2 text-sm text-gray-600 hover:text-gray-800"
       >
         <ArrowLeftIcon className="w-4 h-4" />
-        Back
+        Detail Job
       </button>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -153,7 +153,7 @@ export default function JobDetailPage() {
                   className={`px-6 py-2 text-sm font-medium rounded-lg transition
                 ${
                   job.status === "Open"
-                    ? "bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                    ? "bg-cyan-500 text-white hover:bg-cyan-400 cursor-pointer"
                     : "bg-gray-300 text-gray-500 cursor-not-allowed"
                 }
               `}

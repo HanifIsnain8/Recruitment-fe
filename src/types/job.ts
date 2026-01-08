@@ -1,6 +1,6 @@
 import { Application } from "./application";
 
-export type JobType = "FULLTIME" | "PARTTIME" | "INTERNSHIP";
+export type JobType = "FULLTIME" | "CONTRACT" | "INTERN";
 
 export type ExperienceLevel =
   | "FRESGRADUATE"
@@ -8,7 +8,7 @@ export type ExperienceLevel =
   | "ONE_TO_THREE_YEARS"
   | "MORE_THAN_3_YEARS";
 
-export type SalaryType = "NEGOTIABLE" | "RANGE";
+export type SalaryType = "NEGOTIABLE" | "FIXED";
 
 export interface Job {
   jobId: string;

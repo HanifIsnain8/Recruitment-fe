@@ -50,7 +50,7 @@ export default function AdminJobsPage() {
 
           <Link
             href="/dashboard/admin/jobs/create"
-            className="px-6 py-2 rounded-lg font-medium bg-blue-600 text-white hover:bg-green-700 transition"
+            className="px-6 py-2 rounded-lg font-medium bg-blue-600 text-white hover:bg-blue-700 transition"
           >
             Add Job
           </Link>
@@ -100,7 +100,9 @@ export default function AdminJobsPage() {
 
                     <div className="flex items-center gap-2 text-green-700">
                       <UsersIcon className="w-4 h-4" />
-                      <span className="text-sm font-medium">2 Candidates</span>
+                      <span className="text-sm font-medium">
+                          {job.totalApplicants ?? 0} Candidates
+                        </span>
                     </div>
                   </div>
 

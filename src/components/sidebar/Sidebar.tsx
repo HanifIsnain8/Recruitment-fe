@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { logout } from "@/lib/auth";
 
 interface SidebarProps {
-  role: "user" | "admin";
+  role: "applicant" | "admin";
 }
 
 export function Sidebar({ role }: SidebarProps) {
@@ -14,9 +14,9 @@ export function Sidebar({ role }: SidebarProps) {
   const router = useRouter();
 
   const menu = {
-    user: [
-      { label: "Dashboard", href: "/dashboard/user" },
-      { label: "Jobs", href: "/dashboard/user/jobs" },
+    applicant: [
+      { label: "Dashboard", href: "/dashboard/applicant" },
+      { label: "Jobs", href: "/dashboard/applicant/jobs" },
       { label: "Interview", href: "#" },
       { label: "Offer", href: "#" },
       { label: "Profile", href: "#" },

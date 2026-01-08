@@ -1,12 +1,12 @@
 export const JOB_TYPE_LABEL = {
   FULLTIME: 'Full Time',
-  PARTTIME: 'Part Time',
-  INTERNSHIP: 'Internship',
+  CONTRACT: 'Contract',
+  INTERN: 'Internship',
 };
 
 export const SALARY_TYPE_LABEL = {
   NEGOTIABLE: 'Negotiable',
-  RANGE: 'Salary Range',
+  FIXED: 'Fixed',
 };
 
 export const EXPERIENCE_LABEL: Record<string, string> = {

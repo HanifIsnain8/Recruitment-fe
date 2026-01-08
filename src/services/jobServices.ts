@@ -18,5 +18,6 @@ export async function getJobById(jobId: string): Promise<Job> {
 
 export const createJob = async (payload: any) => {
   const res = await api.post("/jobs", payload);
+  console.log(payload);
   return res.data.data;
 };

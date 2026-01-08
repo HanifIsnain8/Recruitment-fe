@@ -32,7 +32,7 @@ export function LoginForm() {
       if (res.data.role === "ADMIN") {
         router.push("/dashboard/admin");
       } else {
-        router.push("/dashboard/user");
+        router.push("/dashboard/applicant");
       }
     } catch (err: any) {
       setError(err.message || "Login gagal");
