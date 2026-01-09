@@ -21,3 +21,13 @@ export const createJob = async (payload: any) => {
   console.log(payload);
   return res.data.data;
 };
+
+export const updateJob = async (jobId: string, payload: any) => {
+  const res = await api.put(`/jobs/${jobId}`, payload);
+  return res.data.data;
+};
+
+export const deleteJob = async (jobId: string) => {
+  const res = await api.delete(`/jobs/${jobId}`);
+  return res.data.data;
+}

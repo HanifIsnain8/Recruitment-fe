@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ArrowLeftOnRectangleIcon } from "@heroicons/react/24/outline";
 import { usePathname, useRouter } from "next/navigation";
 import { logout } from "@/lib/auth";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { useState } from "react";
 
 interface SidebarProps {
   role: "applicant" | "admin";
@@ -12,6 +14,8 @@ interface SidebarProps {
 export function Sidebar({ role }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
 
   const menu = {
     applicant: [
@@ -64,13 +68,20 @@ export function Sidebar({ role }: SidebarProps) {
 
       <div className="p-4 border-t border-gray-200">
         <button
-          onClick={handleLogout}
+          onClick={ () => setShowLogoutConfirm(true) }
           className="flex items-center gap-3 px-4 py-3 w-full text-gray-700 hover:bg-red-600 hover:text-white rounded-lg transition-colors"
         >
           <ArrowLeftOnRectangleIcon className="w-5 h-5" />
           <span className="text-sm font-medium">Logout</span>
         </button>
       </div>
+      <ConfirmDialog
+        open={showLogoutConfirm}
+        title="LogOut"
+        description="Are you sure want to logout?"
+        confirmText="Logout"
+        onConfirm={handleLogout}
+        onCancel={() => setShowLogoutConfirm(false)} />
     </aside>
   );
 }

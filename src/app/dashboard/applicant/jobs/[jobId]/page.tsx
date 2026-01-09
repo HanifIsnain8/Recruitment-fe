@@ -15,6 +15,7 @@ import { Job } from "@/types/job";
 import { Application } from "@/types/application";
 import { getApplicationById } from "@/services/application";
 import ApplyJobModal from "@/components/jobs/ApplyJobModal";
+import RichTextSection from "@/components/jobs/RichTextSection";
 
 export default function JobDetailPage() {
   const { jobId } = useParams<{ jobId: string }>();
@@ -72,45 +73,23 @@ export default function JobDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* LEFT CONTENT */}
         <div className="lg:col-span-2 bg-white p-8 rounded-lg hover:shadow-xl border border-gray-200">
-
           <div className="mb-8 ">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
               {job.position.positionName}
             </h1>
           </div>
 
-          <Section title="Job Description">
-            <p className="text-sm text-gray-600 leading-relaxed">
-              {job.description}
-            </p>
-          </Section>
+          <RichTextSection title="Job Description" html={job.description} />
 
-          <Section title="Key Responsibilities">
-            <ul className="space-y-2">
-              {job.responsibilities
-                .split("\n")
-                .filter(Boolean)
-                .map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="text-sm text-gray-600">{item.trim()}</span>
-                  </li>
-                ))}
-            </ul>
-          </Section>
+          <RichTextSection
+            title="Responsibilities"
+            html={job.responsibilities}
+          />
 
-          <Section title="Why You'll Love Working Here">
-            <ul className="space-y-2">
-              {job.responsibilities
-                .split("\n")
-                .filter(Boolean)
-                .slice(0, 6)
-                .map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="text-sm text-gray-600">{item.trim()}</span>
-                  </li>
-                ))}
-            </ul>
-          </Section>
+          <RichTextSection
+            title="Why You'll Love Working Here"
+            html={job.benefits}
+          />
 
           <Section title="Skills">
             <div className="flex flex-wrap gap-2">
