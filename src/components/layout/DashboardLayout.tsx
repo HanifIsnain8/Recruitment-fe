@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
-import { Sidebar } from "@/components/sidebar/Sidebar";
-import { Header } from "@/components/header/Header";
+import { Sidebar } from "@/components/layout/Sidebar";
+import { Header } from "@/components/layout/Header";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -9,7 +9,7 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ children, role }: DashboardLayoutProps) {
   return (
-    <div className="flex h-screen overflow-hidden bg-[#E5E5E5]">
+    <div className="flex h-screen overflow-hidden">
       <Sidebar role={role} />
 
       <main className="flex-1 flex flex-col overflow-hidden">

@@ -48,7 +48,7 @@ export default function ConfirmDialog({
           <button
             onClick={onConfirm}
             className={`px-4 py-2 text-sm rounded-lg text-white
-              ${danger ? "bg-red-600 hover:bg-red-700" : "bg-red-600 hover:bg-red-700"}
+              ${danger ? "bg-red-600 hover:bg-red-700" : "bg-blue-600 hover:bg-blue-700"}
             `}
           >
             {confirmText}

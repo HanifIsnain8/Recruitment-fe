@@ -11,8 +11,12 @@ import {
 } from "@heroicons/react/24/outline";
 import { JOB_TYPE_LABEL, EXPERIENCE_LABEL } from "@/lib/mappers/job";
 import { Job } from "@/types/job";
-import RichTextSection from "@/components/jobs/RichTextSection";
+import RichTextSection from "@/components/shared/RichTextSection";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import InterviewsTab from "@/components/jobs/InterviewsTab";
+import OffersTab from "@/components/jobs/OffersTab";
+import JobTabs from "@/components/jobs/JobTabs";
+import ApplicationTab from "@/components/jobs/ApplicationTab";
 
 export default function JobDetailPage() {
   const { jobId } = useParams<{ jobId: string }>();
@@ -21,6 +25,10 @@ export default function JobDetailPage() {
   const [loading, setLoading] = useState(true);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<
+    "Detail" | "Application" | "Interviews" | "Offers"
+  >("Detail");
 
   useEffect(() => {
     if (!jobId) return;
@@ -60,134 +68,146 @@ export default function JobDetailPage() {
         className="mb-6 flex items-center gap-2 text-sm text-gray-600 hover:text-gray-800"
       >
         <ArrowLeftIcon className="w-4 h-4" />
-        Detail Job
+        Back
       </button>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* LEFT CONTENT */}
-        <div className="lg:col-span-2 bg-white p-8 rounded-lg hover:shadow-xl border border-gray-200">
-          <div className="mb-8 ">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              {job.title}
-            </h1>
-          </div>
+      <div className="mt-10">
+        <JobTabs active={activeTab} onChange={setActiveTab} />
 
-          <RichTextSection title="Job Description" html={job.description} />
+        {activeTab === "Detail" && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* LEFT CONTENT */}
+            <div className="lg:col-span-2 bg-white p-8 rounded-lg hover:shadow-xl border border-gray-200">
+              <div className="mb-8 ">
+                <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                  {job.title}
+                </h1>
+              </div>
 
-          <RichTextSection
-            title="Responsibilities"
-            html={job.responsibilities}
-          />
+              <RichTextSection title="Job Description" html={job.description} />
 
-          <RichTextSection
-            title="Why You'll Love Working Here"
-            html={job.benefits}
-          />
+              <RichTextSection
+                title="Responsibilities"
+                html={job.responsibilities}
+              />
 
-          <Section title="Skills">
-            <div className="flex flex-wrap gap-2">
-              {job.skills.map((skill, idx) => (
-                <span
-                  key={idx}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm"
-                >
-                  {skill}
-                </span>
-              ))}
+              <RichTextSection
+                title="Why You'll Love Working Here"
+                html={job.benefits}
+              />
+
+              <Section title="Skills">
+                <div className="flex flex-wrap gap-2">
+                  {job.skills.map((skill, idx) => (
+                    <span
+                      key={idx}
+                      className="px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </Section>
+
+              <Section title="Benefits">
+                <div className="flex flex-wrap gap-2">
+                  {job.benefitsList.map((benefit, idx) => (
+                    <span
+                      key={idx}
+                      className="px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm"
+                    >
+                      {benefit}
+                    </span>
+                  ))}
+                </div>
+              </Section>
             </div>
-          </Section>
 
-          <Section title="Benefits">
-            <div className="flex flex-wrap gap-2">
-              {job.benefitsList.map((benefit, idx) => (
-                <span
-                  key={idx}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm"
-                >
-                  {benefit}
-                </span>
-              ))}
-            </div>
-          </Section>
-        </div>
+            {/* RIGHT SIDEBAR */}
+            <div className="space-y-6">
+              <div className="bg-white p-4 rounded-lg hover:shadow-xl border border-gray-200">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-gray-700">
+                    Action
+                  </span>
+                  <div className="flex space-x-4">
+                    <button
+                      onClick={() =>
+                        router.push(`/dashboard/admin/jobs/${jobId}/edit`)
+                      }
+                      className="px-6 py-2 text-sm font-medium rounded-lg transition bg-blue-600 hover:bg-blue-700 text-white"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => setShowDeleteConfirm(true)}
+                      className="px-6 py-2 text-sm font-medium rounded-lg transition bg-red-600 hover:bg-red-700 text-white"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
 
-        {/* RIGHT SIDEBAR */}
-        <div className="space-y-6">
-          <div className="bg-white p-4 rounded-lg hover:shadow-xl border border-gray-200">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-gray-700">
-                Action
-              </span>
-              <div className="flex space-x-4">
-                <button
-                  onClick={() =>
-                    router.push(`/dashboard/admin/jobs/${jobId}/edit`)
-                  }
-                  className="px-6 py-2 text-sm font-medium rounded-lg transition bg-blue-600 hover:bg-blue-700 text-white"
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => setShowDeleteConfirm(true)}
-                  className="px-6 py-2 text-sm font-medium rounded-lg transition bg-red-600 hover:bg-red-700 text-white"
-                >
-                  Delete
-                </button>
+              <div className="bg-white p-6 rounded-lg hover:shadow-xl border border-gray-200">
+                <OverviewRow
+                  icon={<BriefcaseIcon className="w-4 h-4" />}
+                  label="Date posted"
+                  value={new Date(job.startDate).toLocaleDateString("id-ID", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                />
+
+                <OverviewRow
+                  icon={<BriefcaseIcon className="w-4 h-4" />}
+                  label="Expiration date"
+                  value={new Date(job.endDate).toLocaleDateString("id-ID", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                />
+
+                <OverviewRow
+                  icon={<BriefcaseIcon className="w-4 h-4" />}
+                  label="Employement Type"
+                  value={JOB_TYPE_LABEL[job.jobType]}
+                />
+
+                <OverviewRow
+                  icon={<CurrencyDollarIcon className="w-4 h-4" />}
+                  label="Offered Salary"
+                  value={job.salaryType}
+                />
+
+                <OverviewRow
+                  icon={<CurrencyDollarIcon className="w-4 h-4" />}
+                  label="Role"
+                  value={job.department.departmentName}
+                />
+                <OverviewRow
+                  icon={<CurrencyDollarIcon className="w-4 h-4" />}
+                  label="Position"
+                  value={job.position.positionName}
+                />
+
+                <OverviewRow
+                  icon={<ClockIcon className="w-4 h-4" />}
+                  label="Experience"
+                  value={EXPERIENCE_LABEL[job.experienceLevel]}
+                />
               </div>
             </div>
           </div>
+        )}
 
-          <div className="bg-white p-6 rounded-lg hover:shadow-xl border border-gray-200">
-            <OverviewRow
-              icon={<BriefcaseIcon className="w-4 h-4" />}
-              label="Date posted"
-              value={new Date(job.startDate).toLocaleDateString("id-ID", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            />
+        {activeTab === "Application" && <ApplicationTab jobId={jobId} />}
 
-            <OverviewRow
-              icon={<BriefcaseIcon className="w-4 h-4" />}
-              label="Expiration date"
-              value={new Date(job.endDate).toLocaleDateString("id-ID", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            />
+        {activeTab === "Interviews" && <InterviewsTab jobId={jobId} />}
 
-            <OverviewRow
-              icon={<BriefcaseIcon className="w-4 h-4" />}
-              label="Employement Type"
-              value={JOB_TYPE_LABEL[job.jobType]}
-            />
-
-            <OverviewRow
-              icon={<CurrencyDollarIcon className="w-4 h-4" />}
-              label="Offered Salary"
-              value={job.salaryType}
-            />
-
-            <OverviewRow
-              icon={<CurrencyDollarIcon className="w-4 h-4" />}
-              label="Role"
-              value={job.department.departmentName}
-            />
-            <OverviewRow
-              icon={<CurrencyDollarIcon className="w-4 h-4" />}
-              label="Position"
-              value={job.position.positionName}
-            />
-
-            <OverviewRow
-              icon={<ClockIcon className="w-4 h-4" />}
-              label="Experience"
-              value={EXPERIENCE_LABEL[job.experienceLevel]}
-            />
-          </div>
-        </div>
+        {activeTab === "Offers" && <OffersTab jobId={jobId} />}
       </div>
 
       <ConfirmDialog

@@ -4,7 +4,6 @@ import { getDepartments } from "@/services/departmentServices";
 import { createJob } from "@/services/jobServices";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
-import dynamic from "next/dynamic";
 import "react-quill-new/dist/quill.snow.css";
 import { SelectField } from "@/components/ui/SelectField";
 import { mapToOptions } from "@/utils/selectOptions";
@@ -116,11 +115,11 @@ export default function CreateJobPage() {
               </div>
 
               <div>
-                <DateTimeField
-                  label="Application Deadline"
-                  required
+                <Input
+                  label="Scheduled At"
+                  type="datetime-local"
                   value={form.endDate}
-                  onChange={(value) => setForm({ ...form, endDate: value })}
+                  onChange={(e) => setForm({ ...form, endDate: e.target.value })}
                 />
               </div>
 

@@ -13,9 +13,9 @@ import { Eye } from "lucide-react";
 import { JOB_TYPE_LABEL, EXPERIENCE_LABEL } from "@/lib/mappers/job";
 import { Job } from "@/types/job";
 import { Application } from "@/types/application";
-import { getApplicationById } from "@/services/application";
+import { getApplicationById } from "@/services/applicationServices";
 import ApplyJobModal from "@/components/jobs/ApplyJobModal";
-import RichTextSection from "@/components/jobs/RichTextSection";
+import RichTextSection from "@/components/shared/RichTextSection";
 
 export default function JobDetailPage() {
   const { jobId } = useParams<{ jobId: string }>();
