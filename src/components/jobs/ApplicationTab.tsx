@@ -6,9 +6,11 @@ import {
   rejectApplication,
 } from "@/services/applicationServices";
 import { Application } from "@/types/application";
-import ConfirmDialog from "../ui/ConfirmDialog";
 import RejectApplicationModal from "./RejectApplicationModal";
 import CreateInterviewModal from "./CreateInterviewModal";
+import CreateOfferModal from "./CreateOfferModal";
+import Table from "../ui/Table";
+import StatusBadge from "../ui/StatusBadge";
 
 export default function ApplicationTab({ jobId }: { jobId: string }) {
   const [data, setData] = useState<Application[]>([]);
@@ -17,6 +19,7 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState(false);
   const [showInterviewModal, setShowInterviewModal] = useState(false);
+  const [showOffer, setShowOffer] = useState(false);
   const [selectedApplication, setSelectedApplication] =
     useState<Application | null>(null);
 
@@ -54,95 +57,135 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
   };
 
   if (loading) {
-    return <p className="text-gray-500">Loading Application...</p>;
+    return (
+      <div className="bg-white p-8 rounded-lg border border-gray-200 shadow-sm">
+        <div className="flex items-center justify-center py-12">
+          <div className="text-center">
+            <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-600 border-r-transparent mb-4"></div>
+            <p className="text-gray-600 font-medium">Loading applications...</p>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (data.length === 0) {
-    return <p className="text-gray-500">No Application yet.</p>;
+    return (
+      <div className="bg-white p-8 rounded-lg border border-gray-200 shadow-sm">
+        <div className="text-center py-12">
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            No applications yet
+          </h3>
+          <p className="text-gray-500">
+            Applications will appear here once candidates apply for this job.
+          </p>
+        </div>
+      </div>
+    );
   }
 
+  const columns = [
+    {
+      header: "No",
+      render: (_: Application, index: number) => (
+        <div className="text-sm font-medium text-gray-500">{index + 1}</div>
+      ),
+    },
+    {
+      header: "Applicant",
+      render: (item: Application) => (
+        <div>
+          <div className="text-sm font-medium text-gray-900">
+            {item.user.profile.fullName}
+          </div>
+          <div className="text-sm text-gray-500">{item.user.email}</div>
+        </div>
+      ),
+    },
+    {
+      header: "Motivation Letter",
+      render: (item: Application) =>
+        item.motivationUrl ? (
+          <FileLink url={item.motivationUrl} label="View Letter" />
+        ) : (
+          <span className="text-sm text-gray-400">Not provided</span>
+        ),
+    },
+    {
+      header: "CV",
+      render: (item: Application) =>
+        item.cvUrl ? (
+          <FileLink url={item.cvUrl} label="View CV" />
+        ) : (
+          <span className="text-sm text-gray-400">Not provided</span>
+        ),
+    },
+    {
+      header: "Portfolio",
+      render: (item: Application) =>
+        item.portfolioUrl ? (
+          <FileLink url={item.portfolioUrl} label="View Portfolio" />
+        ) : (
+          <span className="text-sm text-gray-400">Not provided</span>
+        ),
+    },
+    {
+      header: "Status",
+      render: (item: Application) => <StatusBadge status={item.status} />,
+    },
+    {
+      header: "Actions",
+      render: (item: Application) =>
+        ["APPLIED", "INTERVIEW"].includes(item.status) ? (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                setSelectedApplication(item);
+                setShowInterviewModal(true);
+              }}
+              className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 rounded-md hover:bg-blue-100 transition-colors"
+            >
+              Interview
+            </button>
+            <button
+              onClick={() => {
+                setSelectedApplication(item);
+                setShowOffer(true);
+              }}
+              className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-green-700 bg-green-50 rounded-md hover:bg-green-100 transition-colors"
+            >
+              Offer
+            </button>
+            <button
+              onClick={() => {
+                setSelectedId(item.applicationId);
+                setShowReject(true);
+              }}
+              className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 rounded-md hover:bg-red-100 transition-colors"
+            >
+              Reject
+            </button>
+          </div>
+        ) : (
+          <span className="text-sm text-gray-400">No actions</span>
+        ),
+    },
+  ];
+
   return (
-    <div className="bg-white p-6 rounded-lg border overflow-x-auto">
-      <h3 className="text-lg text-gray-900 font-semibold mb-4">Application</h3>
+    <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+      <div className="px-6 py-5 border-b border-gray-200">
+        <h3 className="text-lg font-semibold text-gray-900">Applications</h3>
+        <p className="mt-1 text-sm text-gray-500">
+          {data.length} application(s) received
+        </p>
+      </div>
 
-      <table className="min-w-full border border-gray-200 text-sm">
-        <thead className="bg-gray-50">
-          <tr>
-            <Th>No</Th>
-            <Th>Name</Th>
-            <Th>Motivation</Th>
-            <Th>CV</Th>
-            <Th>Portfolio</Th>
-            <Th>Status</Th>
-            <Th>Action</Th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {data.map((item, index) => (
-            <tr key={item.applicationId} className="border-t">
-              <Td>
-                <div className="text-gray-800">{index + 1}</div>
-              </Td>
-
-              <Td>
-                <div className="font-medium text-gray-800">
-                  {item.user.profile.fullName}
-                </div>
-                <div className="text-xs text-gray-500">{item.user.email}</div>
-              </Td>
-
-              <Td>
-                {item.motivationUrl ? (
-                  <FileLink url={item.motivationUrl} />
-                ) : (
-                  "-"
-                )}
-              </Td>
-
-              <Td>{item.cvUrl ? <FileLink url={item.cvUrl} /> : "-"}</Td>
-
-              <Td>
-                {item.portfolioUrl ? <FileLink url={item.portfolioUrl} /> : "-"}
-              </Td>
-
-              <Td>
-                <StatusBadge status={item.status} />
-              </Td>
-
-              <Td>
-                {["APPLIED", "INTERVIEW"].includes(item.status) ? (
-                  <div>
-                    <button
-                      onClick={() => {
-                        setSelectedId(item.applicationId);
-                        setShowReject(true);
-                      }}
-                      className="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700"
-                    >
-                      Reject
-                    </button>
-                    <button
-                      onClick={() => {
-                        setSelectedApplication(item);
-                        setShowInterviewModal(true);
-                      }}
-                      className="ml-2 px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700"
-                    >
-                      Interview
-                    </button>
-                    <button className="ml-2 px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700">
-                      Offer
-                    </button>
-                  </div>
-                ) : (
-                  <span className="text-gray-400 text-sm">-</span>
-                )}
-              </Td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <Table
+        data={data}
+        columns={columns}
+        keyExtractor={(item) => item.applicationId}
+      />
 
       <RejectApplicationModal
         open={showReject}
@@ -153,15 +196,26 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
         }}
         onConfirm={handleRejectApplication}
       />
+
       {selectedApplication && (
         <CreateInterviewModal
           open={showInterviewModal}
           applicationId={selectedApplication.applicationId}
           onClose={() => setShowInterviewModal(false)}
+          onSuccess={() => {}}
+        />
+      )}
+
+      {selectedApplication && (
+        <CreateOfferModal
+          open={showOffer}
+          applicationId={selectedApplication.applicationId}
+          onClose={() => {
+            setShowOffer(false);
+            setSelectedApplication(null);
+          }}
           onSuccess={() => {
-            // optional:
-            // - refetch applications
-            // - switch tab to "interviews"
+            getApplicantsByJob(jobId).then(setData);
           }}
         />
       )}
@@ -169,46 +223,15 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
   );
 }
 
-function Th({ children }: { children: React.ReactNode }) {
-  return (
-    <th className="px-4 py-2 text-left text-gray-600 font-semibold">
-      {children}
-    </th>
-  );
-}
-
-function Td({ children }: { children: React.ReactNode }) {
-  return <td className="px-4 py-2">{children}</td>;
-}
-
-function FileLink({ url }: { url: string }) {
+function FileLink({ url, label }: { url: string; label: string }) {
   return (
     <a
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-blue-600 hover:underline"
+      className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"
     >
-      View
+      {label}
     </a>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const colorMap: Record<string, string> = {
-    APPLIED: "bg-gray-100 text-gray-700",
-    ACCEPTED: "bg-green-100 text-green-700",
-    REJECTED: "bg-red-100 text-red-700",
-    INTERVIEW: "bg-yellow-100 text-yellow-700",
-  };
-
-  return (
-    <span
-      className={`px-3 py-1 rounded-full text-xs font-medium ${
-        colorMap[status] ?? "bg-gray-100"
-      }`}
-    >
-      {status}
-    </span>
   );
 }

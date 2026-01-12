@@ -28,9 +28,6 @@ export function Sidebar({ role }: SidebarProps) {
     admin: [
       { label: "Dashboard", href: "/dashboard/admin" },
       { label: "Jobs", href: "/dashboard/admin/jobs" },
-      { label: "Interview", href: "#" },
-      { label: "Offer", href: "#" },
-      { label: "Applicant List", href: "#" },
     ],
   };
 
@@ -80,6 +77,7 @@ export function Sidebar({ role }: SidebarProps) {
         title="LogOut"
         description="Are you sure want to logout?"
         confirmText="Logout"
+        danger={true}
         onConfirm={handleLogout}
         onCancel={() => setShowLogoutConfirm(false)} />
     </aside>

@@ -10,6 +10,8 @@ import { Interview } from "@/types/interview";
 import RescheduleInterviewModal from "./RescheduleInterviewModal";
 import ReviewInterviewModal from "./ReviewInterviewModal";
 import ConfirmDialog from "../ui/ConfirmDialog";
+import Table from "../ui/Table";
+import StatusBadge from "../ui/StatusBadge";
 
 export default function InterviewsTab({ jobId }: { jobId: string }) {
   const [selectedInterview, setSelectedInterview] = useState<any>(null);
@@ -31,14 +33,16 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
     }
   };
 
+  useEffect(() => {
+    if (jobId) fetchInterviews();
+  }, [jobId]);
+
   const handleReviewInterview = async (notes: string) => {
     if (!selectedInterview) return;
 
     try {
       setReviewLoading(true);
-
       await reviewInterview(selectedInterview.interviewId, { notes });
-
       await fetchInterviews();
       setShowReview(false);
       setSelectedInterview(null);
@@ -55,7 +59,6 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
     try {
       setCompleteLoading(true);
       await completeInterview(selectedInterview.interviewId);
-
       await fetchInterviews();
       setShowCompleteConfirm(false);
       setSelectedInterview(null);
@@ -66,10 +69,6 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
     }
   };
 
-  useEffect(() => {
-    if (jobId) fetchInterviews();
-  }, [jobId]);
-
   if (loading) {
     return <p className="text-gray-500">Loading interviews...</p>;
   }
@@ -78,134 +77,137 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
     return <p className="text-gray-500">No interviews scheduled.</p>;
   }
 
+  const columns = [
+    {
+      header: "No",
+      render: (_: Interview, index: number) => (
+        <div className="font-medium text-gray-800">{index + 1}</div>
+      ),
+    },
+    {
+      header: "Name",
+      render: (item: Interview) => (
+        <>
+          <div className="font-medium text-gray-800">
+            {item.application.user.profile.fullName}
+          </div>
+          <div className="text-xs text-gray-500">
+            {item.application.user.email}
+          </div>
+        </>
+      ),
+    },
+    {
+      header: "Interview Type",
+      render: (item: Interview) => (
+        <div className="font-medium text-gray-800">{item.interviewType}</div>
+      ),
+    },
+    {
+      header: "Status",
+      render: (item: Interview) => (
+        <StatusBadge status={item.interviewStatus} />
+      ),
+    },
+    {
+      header: "Meeting",
+      render: (item: Interview) =>
+        item.meetingLink ? (
+          <a
+            href={item.meetingLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            Join
+          </a>
+        ) : (
+          "-"
+        ),
+    },
+    {
+      header: "Time",
+      render: (item: Interview) => (
+        <div className="font-medium text-gray-800">
+          {new Date(item.scheduledAt).toLocaleString("id-ID", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+        </div>
+      ),
+    },
+    {
+      header: "Notes",
+      render: (item: Interview) => (
+        <div className="font-medium text-gray-800">{item.notes ?? "-"}</div>
+      ),
+    },
+    {
+      header: "Action",
+      render: (item: Interview) =>
+        ["SCHEDULED", "INTERVIEW", "COMPLETED"].includes(
+          item.interviewStatus
+        ) ? (
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                setSelectedInterview(item);
+                setShowReview(true);
+              }}
+              className={`px-3 py-1 text-xs rounded text-white ${
+                item.notes
+                  ? "bg-indigo-600 hover:bg-indigo-700"
+                  : "bg-blue-600 hover:bg-blue-700"
+              }`}
+            >
+              {item.notes ? "Edit Review" : "Review"}
+            </button>
+
+            {item.interviewStatus !== "COMPLETED" && (
+              <button
+                onClick={() => {
+                  setSelectedInterview(item);
+                  setShowReschedule(true);
+                }}
+                className="px-3 py-1 text-xs bg-yellow-600 text-white rounded"
+              >
+                Reschedule
+              </button>
+            )}
+
+            {item.interviewStatus !== "COMPLETED" && (
+              <button
+                onClick={() => {
+                  setSelectedInterview(item);
+                  setShowCompleteConfirm(true);
+                }}
+                className="px-3 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700"
+              >
+                Complete
+              </button>
+            )}
+          </div>
+        ) : (
+          <span className="text-gray-400 text-sm">-</span>
+        ),
+    },
+  ];
+
   return (
-    <div className="bg-white p-6 rounded-lg border overflow-x-auto">
-      <h3 className="text-lg text-gray-900 font-semibold mb-4">Interviews</h3>
+    <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+      <div className="px-6 py-5 border-b border-gray-200">
+        <h3 className="text-lg text-gray-900 font-semibold mb-4">Interviews</h3>
+      </div>
 
-      <table className="min-w-full border border-gray-200 text-sm">
-        <thead className="bg-gray-50">
-          <tr>
-            <Th>No</Th>
-            <Th>Name</Th>
-            <Th>Interview Type</Th>
-            <Th>Status</Th>
-            <Th>Meeting</Th>
-            <Th>Time</Th>
-            <Th>Notes</Th>
-            <Th>Action</Th>
-          </tr>
-        </thead>
+      <Table
+        data={data}
+        columns={columns}
+        keyExtractor={(item) => item.interviewId}
+      />
 
-        <tbody>
-          {data.map((item, index) => (
-            <tr key={item.interviewId} className="border-t">
-              <Td>
-                <div className="font-medium text-gray-800">{index + 1}</div>
-              </Td>
-
-              <Td>
-                <div className="font-medium text-gray-800">
-                  {item.application.user.profile.fullName}
-                </div>
-                <div className="text-xs text-gray-500">
-                  {item.application.user.email}
-                </div>
-              </Td>
-
-              <Td>
-                <div className="font-medium text-gray-800">
-                  {item.interviewType}
-                </div>
-              </Td>
-
-              <Td>
-                <StatusBadge status={item.interviewStatus} />
-              </Td>
-
-              <Td>
-                {item.meetingLink ? (
-                  <a
-                    href={item.meetingLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 hover:underline"
-                  >
-                    Join
-                  </a>
-                ) : (
-                  "-"
-                )}
-              </Td>
-
-              <Td>
-                <div className="font-medium text-gray-800">
-                  {new Date(item.scheduledAt).toLocaleString("id-ID", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </div>
-              </Td>
-
-              <Td>
-                <div className="font-medium text-gray-800">
-                  {item.notes ?? "-"}
-                </div>
-              </Td>
-
-              <Td>
-                {["SCHEDULED", "INTERVIEW", "COMPLETED"].includes(
-                  item.interviewStatus
-                ) ? (
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => {
-                        setSelectedInterview(item);
-                        setShowReview(true);
-                      }}
-                      className={`px-3 py-1 text-xs rounded text-white ${
-                        item.notes
-                          ? "bg-indigo-600 hover:bg-indigo-700"
-                          : "bg-blue-600 hover:bg-blue-700"
-                      }`}
-                    >
-                      {item.notes ? "Edit Review" : "Review"}
-                    </button>
-
-                    {item.interviewStatus !== "COMPLETED" && (
-                      <button
-                        onClick={() => {
-                          setSelectedInterview(item);
-                          setShowReschedule(true);
-                        }}
-                        className="px-3 py-1 text-xs bg-yellow-600 text-white rounded"
-                      >
-                        Reschedule
-                      </button>
-                    )}
-
-                    {item.interviewStatus !== "COMPLETED" && (
-                      <button
-                        onClick={() => {
-                          setSelectedInterview(item);
-                          setShowCompleteConfirm(true);
-                        }}
-                        className="px-3 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700"
-                      >
-                        Complete
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <span className="text-gray-400 text-sm">-</span>
-                )}
-              </Td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
       {selectedInterview && (
         <RescheduleInterviewModal
           open={showReschedule}
@@ -218,6 +220,7 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
           }}
         />
       )}
+
       {selectedInterview && (
         <ReviewInterviewModal
           open={showReview}
@@ -230,6 +233,7 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
           onConfirm={handleReviewInterview}
         />
       )}
+
       <ConfirmDialog
         open={showCompleteConfirm}
         title="Complete Interview"
@@ -242,35 +246,5 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
         onConfirm={handleCompleteInterview}
       />
     </div>
-  );
-}
-
-function Th({ children }: { children: React.ReactNode }) {
-  return (
-    <th className="px-4 py-2 text-left text-gray-600 font-semibold">
-      {children}
-    </th>
-  );
-}
-
-function Td({ children }: { children: React.ReactNode }) {
-  return <td className="px-4 py-2">{children}</td>;
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const colorMap: Record<string, string> = {
-    SCHEDULED: "bg-blue-100 text-blue-700",
-    COMPLETED: "bg-green-100 text-green-700",
-    CANCELED: "bg-red-100 text-red-700",
-  };
-
-  return (
-    <span
-      className={`px-3 py-1 rounded-full text-xs font-medium ${
-        colorMap[status] ?? "bg-gray-100 text-gray-700"
-      }`}
-    >
-      {status}
-    </span>
   );
 }

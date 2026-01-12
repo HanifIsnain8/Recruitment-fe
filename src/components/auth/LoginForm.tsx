@@ -25,6 +25,10 @@ export function LoginForm() {
 
       localStorage.setItem("accessToken", res.access_token);
       localStorage.setItem("role", res.data.role);
+      localStorage.setItem("userId", res.data.userId);
+      localStorage.setItem("email", res.data.email);
+      localStorage.setItem("username", res.data.username);
+      localStorage.setItem("fullName", res.data.profile.fullName);
       document.cookie = `token=${res.access_token}; path=/`;
       document.cookie = `role=${res.data.role}; path=/`;
       console.log("Role:", res.data.role);
