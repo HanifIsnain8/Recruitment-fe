@@ -15,6 +15,11 @@ export const getInterviewsByJob = async (jobId: string) => {
   return res.data.data;
 }
 
+export const getInterviewsByUserId = async () => {
+  const res = await api.get(`/interviews/me`);
+  console.log("res:", res);
+  return res.data.data;
+}
 
 export const rescheduleInterview = async (
   interviewId: string,

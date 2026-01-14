@@ -5,6 +5,11 @@ export const getOffersByJob = async (jobId: string) => {
   return res.data.data;
 };
 
+export const getOfferByUserId = async () => {
+  const res = await api.get(`/offers/me`);
+  return res.data.data;
+};
+
 export const createOffer = async (body: {
   applicationId: string;
   salaryAmount: number;
@@ -15,3 +20,13 @@ export const createOffer = async (body: {
   const res = await api.post("/offers", body);
   return res.data.data;
 };
+
+export const rejectOffer = async (offerId: string) => {
+  const res = await api.post(`/offers/${offerId}/reject`);  
+  return res.data.data;
+};
+
+export const acceptOffer = async (offerId: string) => {
+  const res = await api.post(`/offers/${offerId}/accept`);  
+  return res.data.data;
+}

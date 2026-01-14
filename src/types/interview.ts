@@ -1,3 +1,5 @@
+import { JobType } from "./job";
+
 export interface Interview {
   interviewId: string;
   interviewType: string;
@@ -11,6 +13,12 @@ export interface Interview {
       profile: {
         fullName: string;
       };
+    };
+    job: {
+      title: string;
+      jobType: JobType;
+      department: string;
+      position: string;
     };
   };
 }

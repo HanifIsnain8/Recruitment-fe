@@ -6,11 +6,7 @@ import { useState } from "react";
 interface ApplyJobModalProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (data: {
-    motivationLetter?: File;
-    cv?: File;
-    portfolio?: File;
-  }) => void;
+  onSubmit: (data: { motivation?: File; cv?: File; portfolio?: File }) => void;
 }
 
 export default function ApplyJobModal({
@@ -19,7 +15,7 @@ export default function ApplyJobModal({
   onSubmit,
 }: ApplyJobModalProps) {
   const [formData, setFormData] = useState<{
-    motivationLetter?: File;
+    motivation?: File;
     cv?: File;
     portfolio?: File;
   }>({});
@@ -28,7 +24,7 @@ export default function ApplyJobModal({
 
   const handleFileChange = (
     e: React.ChangeEvent<HTMLInputElement>,
-    field: "motivationLetter" | "cv" | "portfolio"
+    field: "motivation" | "cv" | "portfolio"
   ) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -45,7 +41,9 @@ export default function ApplyJobModal({
       <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b bg-gray-100">
-          <h2 className="text-xl text-gray-900 font-semibold">Apply Position</h2>
+          <h2 className="text-xl text-gray-900 font-semibold">
+            Apply Position
+          </h2>
           <button onClick={onClose}>
             <XMarkIcon className="w-6 h-6 text-gray-500" />
           </button>
@@ -53,7 +51,11 @@ export default function ApplyJobModal({
 
         <div className="p-6 space-y-6">
           {[
-            { id: "motivation", label: "Motivation Letter", field: "motivationLetter" },
+            {
+              id: "motivation",
+              label: "Motivation Letter",
+              field: "motivation",
+            },
             { id: "cv", label: "CV", field: "cv" },
             { id: "portfolio", label: "Portfolio", field: "portfolio" },
           ].map((item) => (
@@ -62,7 +64,7 @@ export default function ApplyJobModal({
                 {item.label}
               </label>
 
-              <div className="border-2 border-dashed rounded-lg p-6 text-center">
+              <div className="border-2 border-dashed rounded-lg p-2 text-center">
                 <input
                   id={item.id}
                   type="file"
@@ -70,13 +72,19 @@ export default function ApplyJobModal({
                   onChange={(e) =>
                     handleFileChange(
                       e,
-                      item.field as "motivationLetter" | "cv" | "portfolio"
+                      item.field as "motivation" | "cv" | "portfolio"
                     )
                   }
                 />
                 <label htmlFor={item.id} className="cursor-pointer">
                   <ArrowUpTrayIcon className="w-8 h-8 mx-auto text-gray-400 mb-2" />
-                  <p className="text-sm text-gray-600">Click to upload</p>
+                  <p className="text-gray-500">
+                    <span className="text-gray-700 font-medium">
+                      Drag file here
+                    </span>{" "}
+                    or <span className="text-blue-500">browse file</span>
+                  </p>
+                  <p className="text-xs text-gray-400 mt-1">PDF (Max 10MB)</p>
 
                   {formData[item.field as keyof typeof formData] && (
                     <p className="text-xs text-green-600 mt-2">
@@ -89,16 +97,16 @@ export default function ApplyJobModal({
           ))}
         </div>
 
-        <div className="flex justify-end gap-3 p-6 border-t bg-gray-50">
+        <div className="flex justify-end gap-3 px-8 py-4 border-t bg-white">
           <button
             onClick={onClose}
-            className="px-6 py-2 border rounded-lg"
+            className="px-6 py-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-100"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
-            className="px-6 py-2 bg-cyan-500 text-white rounded-lg"
+            className="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
           >
             Apply Job
           </button>

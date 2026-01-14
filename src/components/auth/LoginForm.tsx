@@ -39,6 +39,7 @@ export function LoginForm() {
         router.push("/dashboard/applicant");
       }
     } catch (err: any) {
+      alert(err.response.data.message);
       setError(err.message || "Login gagal");
     } finally {
       setIsLoading(false);

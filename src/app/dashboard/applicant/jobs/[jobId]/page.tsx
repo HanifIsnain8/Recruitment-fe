@@ -13,9 +13,10 @@ import { Eye } from "lucide-react";
 import { JOB_TYPE_LABEL, EXPERIENCE_LABEL } from "@/lib/mappers/job";
 import { Job } from "@/types/job";
 import { Application } from "@/types/application";
-import { getApplicationById } from "@/services/applicationServices";
+import { applyJob, getApplicationById } from "@/services/applicationServices";
 import ApplyJobModal from "@/components/jobs/ApplyJobModal";
 import RichTextSection from "@/components/shared/RichTextSection";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 export default function JobDetailPage() {
   const { jobId } = useParams<{ jobId: string }>();
@@ -32,28 +33,45 @@ export default function JobDetailPage() {
   useEffect(() => {
     if (!jobId) return;
 
-    getJobById(jobId)
-      .then(setJob)
-      .catch(console.error)
-      .finally(() => setLoading(false));
-    if (applicationId) {
-      getApplicationById(applicationId)
-        .then(setApplication)
-        .catch(console.error);
-    }
+    const fetchData = async () => {
+      try {
+        const jobRes = await getJobById(jobId);
+        setJob(jobRes);
+
+        if (applicationId) {
+          const appRes = await getApplicationById(applicationId);
+          setApplication(appRes);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
   }, [jobId, applicationId]);
 
-  const handleApply = (data: {
-    motivationLetter?: File;
+  const handleApplyJob = async (files: {
+    motivation?: File;
     cv?: File;
     portfolio?: File;
   }) => {
-    console.log("SUBMIT DATA:", data);
-    setShowApplyModal(false);
+    try {
+      setLoading(true);
+      await applyJob(jobId, files);
+      setShowApplyModal(false);
+      router.refresh();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (loading) {
-    return <p className="text-gray-500">Loading...</p>;
+    return;
+    <LoadingSpinner size="xl" />;
   }
 
   if (!job) {
@@ -148,9 +166,9 @@ export default function JobDetailPage() {
                   </span>
                   <span
                     className={`font-medium rounded-full ${
-                      application.status === "Accepted"
+                      application.status === "ACCEPTED"
                         ? "text-green-600 bg-green-100 px-3 py-1 rounded"
-                        : application.status === "Rejected"
+                        : application.status === "REJECTED"
                         ? "text-red-600 bg-red-100 px-3 py-1 rounded"
                         : "text-white bg-blue-600 px-3 py-1 rounded"
                     }`}
@@ -284,7 +302,7 @@ export default function JobDetailPage() {
       <ApplyJobModal
         open={showApplyModal}
         onClose={() => setShowApplyModal(false)}
-        onSubmit={handleApply}
+        onSubmit={handleApplyJob}
       />
     </div>
   );

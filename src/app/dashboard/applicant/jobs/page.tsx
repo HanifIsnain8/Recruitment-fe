@@ -16,6 +16,7 @@ import {
   JOB_TYPE_LABEL,
   SALARY_TYPE_LABEL,
 } from "@/lib/mappers/job";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 export default function UserJobsPage() {
   const [activeTab, setActiveTab] = useState("Jobs");
@@ -72,7 +73,7 @@ export default function UserJobsPage() {
 
         {/* Job Cards */}
         {loading ? (
-          <p className="text-gray-500">Loading jobs...</p>
+          <LoadingSpinner size="xl" />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {dataToRender.map((job) => {

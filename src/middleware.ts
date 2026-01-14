@@ -14,7 +14,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  if (pathname.startsWith("/dashboard/user") && role !== "APPLICANT") {
+  if (pathname.startsWith("/dashboard/applicant") && role !== "APPLICANT") {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 

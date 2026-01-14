@@ -1,3 +1,5 @@
+import { JobType } from "./job";
+
 export interface Offer {
   offerId: string;
   applicationId: string;
@@ -13,5 +15,11 @@ export interface Offer {
         fullName: string;
       };
     };
+    job:{
+      title: string;
+      jobType: JobType;
+      department: string;
+      position: string;
+    }
   };
 }
