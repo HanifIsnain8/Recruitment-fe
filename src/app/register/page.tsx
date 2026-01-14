@@ -4,8 +4,8 @@ import { AuthLayout } from "@/components/layout/AuthLayout";
 export default function RegisterPage() {
   return (
     <AuthLayout
-      title="Hallo Teman!"
-      description="Buat akun baru untuk melanjutkan"
+      title="Hallo Friend!"
+      description="Welcome to CBN! Please enter your details to create an account."
     >
       <RegisterForm />
     </AuthLayout>

@@ -40,3 +40,14 @@ export async function register(payload: {
   const res = await api.post("/auth/register", payload);
   return res.data;
 }
+
+export async function forgotPassword(payload: { email: string }) {
+  const res = await api.post("/auth/forgot-password", payload);
+  return res.data;
+}
+
+export async function resetPassword(payload: { token: string; newPassword: string }) {
+  console.log("PAYLOAD",payload);
+  const res = await api.post("/auth/reset-password", payload);
+  return res.data;
+}

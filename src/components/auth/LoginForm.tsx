@@ -58,8 +58,8 @@ export function LoginForm() {
       </div>
 
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Masuk</h1>
-        <p className="text-gray-600">Masukan email dan password Anda.</p>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Login</h1>
+        <p className="text-gray-600">Please enter your email and password.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -90,7 +90,7 @@ export function LoginForm() {
             href="/forgot-password"
             className="text-sm text-blue-600 hover:text-blue-500 transition-colors"
           >
-            Lupa password?
+            Forgot password?
           </Link>
         </div>
 
@@ -99,18 +99,18 @@ export function LoginForm() {
           isLoading={isLoading}
           className="w-full h-12 text-base"
         >
-          {isLoading ? "Masuk..." : "Login"}
+          {isLoading ? "Loading..." : "Login"}
         </Button>
       </form>
 
       <div className="mt-8 text-center">
         <p className="text-gray-600">
-          Belum punya akun?{" "}
+          don&apos;t have an account?{" "}
           <Link
             href="/register"
             className="text-blue-600 hover:text-blue-500 font-medium transition-colors"
           >
-            Daftar sekarang
+            Register
           </Link>
         </p>
       </div>

@@ -85,7 +85,6 @@ export function RegisterForm() {
           className="h-12"
         />
 
-        {/* Password */}
         <div className="relative">
           <Input
             name="password"

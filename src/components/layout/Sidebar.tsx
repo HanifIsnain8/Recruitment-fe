@@ -19,7 +19,7 @@ export function Sidebar({ role }: SidebarProps) {
 
   const menu = {
     applicant: [
-      { label: "Dashboard", href: "/dashboard/applicant" },
+      // { label: "Dashboard", href: "/dashboard/applicant" },
       { label: "Jobs", href: "/dashboard/applicant/jobs" },
       { label: "Interviews", href: "/dashboard/applicant/interviews" },
       { label: "Offers", href: "/dashboard/applicant/offers" },
