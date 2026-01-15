@@ -148,7 +148,7 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
     {
       header: "Action",
       render: (item: Interview) =>
-        ["SCHEDULED", "INTERVIEW", "COMPLETED"].includes(
+        ["SCHEDULED", "INTERVIEW", "COMPLETED", "RESCHEDULE_REQUESTED"].includes(
           item.interviewStatus
         ) ? (
           <div className="flex gap-2">

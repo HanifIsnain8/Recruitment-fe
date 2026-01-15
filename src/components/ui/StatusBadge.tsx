@@ -9,6 +9,7 @@ const STATUS_STYLE_MAP: Record<string, string> = {
   INTERVIEW: "bg-yellow-100 text-yellow-700",
   OFFERED: "bg-blue-100 text-blue-700",
   SCHEDULED: "bg-blue-100 text-blue-700",
+  RESCHEDULE_REQUESTED: "bg-yellow-100 text-yellow-700",
   COMPLETED: "bg-green-100 text-green-700",
   CANCELED: "bg-red-100 text-red-700",
   PENDING: "bg-yellow-100 text-yellow-700",

@@ -1,15 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getInterviewsByUserId } from "@/services/interviewServices";
+import {
+  getInterviewsByUserId,
+  reschduleRequest,
+} from "@/services/interviewServices";
 import { Interview } from "@/types/interview";
 import StatusBadge from "@/components/ui/StatusBadge";
 import Table from "@/components/ui/Table";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 export default function UserInterviewsPage({}: {}) {
   const [data, setData] = useState<Interview[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedInterviewId, setSelectedInterviewId] = useState<string | null>(
+    null
+  );
+  const [showRequestReschedule, setShowRequestReschedule] = useState(false);
 
   const fetchInterviews = async () => {
     setLoading(true);
@@ -21,13 +29,26 @@ export default function UserInterviewsPage({}: {}) {
     }
   };
 
+  const handleRescheduleRequest = async () => {
+    if (!selectedInterviewId) return;
+
+    setLoading(true);
+    try {
+      await reschduleRequest(selectedInterviewId);
+      await fetchInterviews();
+      setShowRequestReschedule(false);
+      setSelectedInterviewId(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchInterviews();
   }, []);
 
   if (loading) {
-    return;
-    <LoadingSpinner size="xl" />;
+    return <LoadingSpinner size="xl" />;
   }
 
   if (data.length === 0) {
@@ -96,6 +117,25 @@ export default function UserInterviewsPage({}: {}) {
         </div>
       ),
     },
+    {
+      header: "Action",
+      render: (item: Interview) =>
+        ["SCHEDULED"].includes(item.interviewStatus) ? (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                setSelectedInterviewId(item.interviewId);
+                setShowRequestReschedule(true);
+              }}
+              className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-green-700 bg-green-50 rounded-md hover:bg-green-100 transition-colors"
+            >
+              Request Reschedule
+            </button>
+          </div>
+        ) : (
+          <span className="text-sm text-gray-400">No actions</span>
+        ),
+    },
   ];
 
   return (
@@ -108,6 +148,15 @@ export default function UserInterviewsPage({}: {}) {
         data={data}
         columns={columns}
         keyExtractor={(item) => item.interviewId}
+      />
+
+      <ConfirmDialog
+        open={showRequestReschedule}
+        title="Request Reschedule"
+        description="Are you sure you want to request reschedule for this interview?"
+        confirmText={loading ? "Sending..." : "Yes, Request"}
+        onCancel={() => setShowRequestReschedule(false)}
+        onConfirm={handleRescheduleRequest}
       />
     </div>
   );
