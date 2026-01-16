@@ -39,8 +39,10 @@ export default function UserOffersPage({}: {}) {
       await rejectOffer(selectedOfferId);
       await fetchOffers();
       setShowRejectingConfirm(false);
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      alert(err.response.data.message);
+      fetchOffers();
+      setShowRejectingConfirm(false);
     } finally {
       setRejecting(false);
       setSelectedOfferId(null);
@@ -112,8 +114,6 @@ export default function UserOffersPage({}: {}) {
             day: "numeric",
             month: "short",
             year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
           })}
         </div>
       ),
@@ -126,8 +126,6 @@ export default function UserOffersPage({}: {}) {
             day: "numeric",
             month: "short",
             year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
           })}
         </div>
       ),

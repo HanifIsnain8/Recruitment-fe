@@ -23,11 +23,12 @@ export function Sidebar({ role }: SidebarProps) {
       { label: "Jobs", href: "/dashboard/applicant/jobs" },
       { label: "Interviews", href: "/dashboard/applicant/interviews" },
       { label: "Offers", href: "/dashboard/applicant/offers" },
-      { label: "Profile", href: "#" },
+      { label: "Profile", href: "/dashboard/applicant/profile" },
     ],
     admin: [
       { label: "Dashboard", href: "/dashboard/admin" },
       { label: "Jobs", href: "/dashboard/admin/jobs" },
+      { label: "Profile", href: "/dashboard/admin/profile" },
     ],
   };
 

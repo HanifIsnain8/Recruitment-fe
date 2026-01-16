@@ -10,6 +10,7 @@ import { login } from "@/services/authService";
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
@@ -74,15 +75,22 @@ export function LoginForm() {
           />
         </div>
 
-        <div>
+        <div className="relative">
           <Input
-            type="password"
+            type={showPassword ? "text" : "password"}
             placeholder="Password"
             className="h-12"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-500"
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
         </div>
 
         <div className="flex items-center justify-end">

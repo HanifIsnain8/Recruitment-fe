@@ -16,7 +16,6 @@ export const createOffer = async (body: {
   startDate: string;
   confirmDeadline: string;
 }) => {
-  console.log("body:", body);  
   const res = await api.post("/offers", body);
   return res.data.data;
 };
