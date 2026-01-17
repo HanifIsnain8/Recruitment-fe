@@ -64,7 +64,7 @@ export default function JobDetailPage() {
   return (
     <div>
       <button
-        onClick={() => router.back()}
+        onClick={() => router.push("/dashboard/admin/jobs")}
         className="mb-6 flex items-center gap-2 text-sm text-gray-600 hover:text-gray-800"
       >
         <ArrowLeftIcon className="w-4 h-4" />

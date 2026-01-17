@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   getApplicantsByJob,
   rejectApplication,
@@ -11,13 +11,20 @@ import CreateInterviewModal from "./CreateInterviewModal";
 import CreateOfferModal from "./CreateOfferModal";
 import Table from "../ui/Table";
 import StatusBadge from "../ui/StatusBadge";
+import { Pagination } from "../ui/Pagination";
+
+const PAGE_SIZE = 5;
 
 export default function ApplicationTab({ jobId }: { jobId: string }) {
-  const [data, setData] = useState<Application[]>([]);
+  const [allData, setAllData] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const [page, setPage] = useState(1);
+
   const [showReject, setShowReject] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState(false);
+
   const [showInterviewModal, setShowInterviewModal] = useState(false);
   const [showOffer, setShowOffer] = useState(false);
   const [selectedApplication, setSelectedApplication] =
@@ -26,11 +33,22 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
   useEffect(() => {
     if (!jobId) return;
 
+    setLoading(true);
     getApplicantsByJob(jobId)
-      .then(setData)
+      .then((res) => {
+        setAllData(res);
+        setPage(1);
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [jobId]);
+
+  const totalPages = Math.ceil(allData.length / PAGE_SIZE);
+
+  const paginatedData = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return allData.slice(start, start + PAGE_SIZE);
+  }, [allData, page]);
 
   const handleRejectApplication = async (reason: string) => {
     if (!selectedId) return;
@@ -39,7 +57,7 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
       setRejecting(true);
       await rejectApplication(selectedId, { reasonRejection: reason });
 
-      setData((prev) =>
+      setAllData((prev) =>
         prev.map((item) =>
           item.applicationId === selectedId
             ? { ...item, status: "REJECTED" }
@@ -61,15 +79,17 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
       <div className="bg-white p-8 rounded-lg border border-gray-200 shadow-sm">
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
-            <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-600 border-r-transparent mb-4"></div>
-            <p className="text-gray-600 font-medium">Loading applications...</p>
+            <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-r-transparent mb-4" />
+            <p className="text-gray-600 font-medium">
+              Loading applications...
+            </p>
           </div>
         </div>
       </div>
     );
   }
 
-  if (data.length === 0) {
+  if (allData.length === 0) {
     return (
       <div className="bg-white p-8 rounded-lg border border-gray-200 shadow-sm">
         <div className="text-center py-12">
@@ -88,7 +108,9 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
     {
       header: "No",
       render: (_: Application, index: number) => (
-        <div className="text-sm font-medium text-gray-500">{index + 1}</div>
+        <div className="text-sm font-medium text-gray-500">
+          {(page - 1) * PAGE_SIZE + index + 1}
+        </div>
       ),
     },
     {
@@ -98,7 +120,9 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
           <div className="text-sm font-medium text-gray-900">
             {item.user.profile.fullName}
           </div>
-          <div className="text-sm text-gray-500">{item.user.email}</div>
+          <div className="text-sm text-gray-500">
+            {item.user.email}
+          </div>
         </div>
       ),
     },
@@ -131,7 +155,9 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
     },
     {
       header: "Status",
-      render: (item: Application) => <StatusBadge status={item.status} />,
+      render: (item: Application) => (
+        <StatusBadge status={item.status} />
+      ),
     },
     {
       header: "Actions",
@@ -147,6 +173,7 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
             >
               Interview
             </button>
+
             <button
               onClick={() => {
                 setSelectedApplication(item);
@@ -156,6 +183,7 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
             >
               Offer
             </button>
+
             <button
               onClick={() => {
                 setSelectedId(item.applicationId);
@@ -175,16 +203,24 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
   return (
     <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
       <div className="px-6 py-5 border-b border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900">Applications</h3>
+        <h3 className="text-lg font-semibold text-gray-900">
+          Applications
+        </h3>
         <p className="mt-1 text-sm text-gray-500">
-          {data.length} application(s) received
+          {allData.length} application(s) received
         </p>
       </div>
 
       <Table
-        data={data}
+        data={paginatedData}
         columns={columns}
         keyExtractor={(item) => item.applicationId}
+      />
+
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
       />
 
       <RejectApplicationModal
@@ -215,7 +251,10 @@ export default function ApplicationTab({ jobId }: { jobId: string }) {
             setSelectedApplication(null);
           }}
           onSuccess={() => {
-            getApplicantsByJob(jobId).then(setData);
+            getApplicantsByJob(jobId).then((res) => {
+              setAllData(res);
+              setPage(1);
+            });
           }}
         />
       )}

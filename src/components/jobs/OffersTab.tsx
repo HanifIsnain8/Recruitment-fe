@@ -1,37 +1,65 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { getOffersByJob } from "@/services/offerServices";
 import { Offer } from "@/types/offer";
 import Table from "../ui/Table";
 import StatusBadge from "../ui/StatusBadge";
+import { Pagination } from "../ui/Pagination";
+
+const PAGE_SIZE = 5;
 
 export default function OffersTab({ jobId }: { jobId: string }) {
   const [data, setData] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     if (!jobId) return;
 
+    setLoading(true);
     getOffersByJob(jobId)
-      .then(setData)
+      .then((res) => {
+        setData(res);
+        setPage(1);
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [jobId]);
+
+  const totalPages = Math.ceil(data.length / PAGE_SIZE);
+
+  const paginatedData = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return data.slice(start, start + PAGE_SIZE);
+  }, [data, page]);
 
   if (loading) {
     return <p className="text-gray-500">Loading offers...</p>;
   }
 
   if (data.length === 0) {
-    return <p className="text-gray-500">No offers available.</p>;
+    return (
+      <div className="bg-white p-8 rounded-lg border border-gray-200 shadow-sm">
+        <div className="text-center py-12">
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            No Offers Available.
+          </h3>
+          <p className="text-gray-500">
+            Offers for this job will appear here.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   const columns = [
     {
       header: "No",
       render: (_: Offer, index: number) => (
-        <div className="font-medium text-gray-800">{index + 1}</div>
+        <div className="font-medium text-gray-800">
+          {(page - 1) * PAGE_SIZE + index + 1}
+        </div>
       ),
     },
     {
@@ -94,10 +122,12 @@ export default function OffersTab({ jobId }: { jobId: string }) {
       </div>
 
       <Table
-        data={data}
+        data={paginatedData}
         columns={columns}
         keyExtractor={(item) => item.offerId}
       />
+
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
     </div>
   );
 }

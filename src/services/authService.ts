@@ -51,3 +51,8 @@ export async function resetPassword(payload: { token: string; newPassword: strin
   const res = await api.post("/auth/reset-password", payload);
   return res.data;
 }
+
+export async function chanePassword(payload: { oldPassword: string; newPassword: string }) {
+  const res = await api.put("/auth/change-password", payload);
+  return res.data;
+}

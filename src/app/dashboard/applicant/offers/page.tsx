@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   getOfferByUserId,
   rejectOffer,
@@ -11,10 +11,15 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import Table from "@/components/ui/Table";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import { Pagination } from "@/components/ui/Pagination";
+
+const PAGE_SIZE = 5;
 
 export default function UserOffersPage({}: {}) {
   const [data, setData] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+
   const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null);
   const [showRejectingConfirm, setShowRejectingConfirm] = useState(false);
   const [rejecting, setRejecting] = useState(false);
@@ -26,10 +31,22 @@ export default function UserOffersPage({}: {}) {
     try {
       const res = await getOfferByUserId();
       setData(res);
+      setPage(1); 
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchOffers();
+  }, []);
+
+  const totalPages = Math.ceil(data.length / PAGE_SIZE);
+
+  const paginatedData = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return data.slice(start, start + PAGE_SIZE);
+  }, [data, page]);
 
   const handleRejectOffer = async () => {
     if (!selectedOfferId) return;
@@ -40,7 +57,7 @@ export default function UserOffersPage({}: {}) {
       await fetchOffers();
       setShowRejectingConfirm(false);
     } catch (err: any) {
-      alert(err.response.data.message);
+      alert(err.response?.data?.message);
       fetchOffers();
       setShowRejectingConfirm(false);
     } finally {
@@ -65,24 +82,21 @@ export default function UserOffersPage({}: {}) {
     }
   };
 
-  useEffect(() => {
-    fetchOffers();
-  }, []);
-
   if (loading) {
-    return;
-    <LoadingSpinner size="xl" />;
+    return <LoadingSpinner size="xl" />;
   }
 
   if (data.length === 0) {
-    return <p className="text-gray-500">No interviews scheduled.</p>;
+    return <p className="text-gray-500">No offers available.</p>;
   }
 
   const columns = [
     {
       header: "No",
       render: (_: Offer, index: number) => (
-        <div className="font-medium text-gray-800">{index + 1}</div>
+        <div className="font-medium text-gray-800">
+          {(page - 1) * PAGE_SIZE + index + 1}
+        </div>
       ),
     },
     {
@@ -137,7 +151,7 @@ export default function UserOffersPage({}: {}) {
     {
       header: "Action",
       render: (item: Offer) =>
-        ["PENDING"].includes(item.status) ? (
+        item.status === "PENDING" ? (
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
@@ -167,14 +181,23 @@ export default function UserOffersPage({}: {}) {
   return (
     <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
       <div className="px-6 py-5 border-b border-gray-200">
-        <h3 className="text-lg text-gray-900 font-semibold mb-4">Offers</h3>
+        <h3 className="text-lg text-gray-900 font-semibold mb-4">
+          Offers
+        </h3>
       </div>
 
       <Table
-        data={data}
+        data={paginatedData}
         columns={columns}
         keyExtractor={(item) => item.offerId}
       />
+
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
+
       <ConfirmDialog
         open={showRejectingConfirm}
         title="Reject Offer"

@@ -23,6 +23,7 @@ export const createJob = async (payload: any) => {
 };
 
 export const updateJob = async (jobId: string, payload: any) => {
+  console.log("PAYLOAD", payload);
   const res = await api.put(`/jobs/${jobId}`, payload);
   return res.data.data;
 };

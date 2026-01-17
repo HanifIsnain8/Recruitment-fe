@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   getInterviewsByUserId,
   reschduleRequest,
@@ -10,10 +10,15 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import Table from "@/components/ui/Table";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { Pagination } from "@/components/ui/Pagination";
 
-export default function UserInterviewsPage({}: {}) {
-  const [data, setData] = useState<Interview[]>([]);
+const PAGE_SIZE = 5;
+
+export default function UserInterviewsPage() {
+  const [allData, setAllData] = useState<Interview[]>([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+
   const [selectedInterviewId, setSelectedInterviewId] = useState<string | null>(
     null
   );
@@ -23,7 +28,8 @@ export default function UserInterviewsPage({}: {}) {
     setLoading(true);
     try {
       const res = await getInterviewsByUserId();
-      setData(res);
+      setAllData(res);
+      setPage(1);
     } finally {
       setLoading(false);
     }
@@ -47,11 +53,19 @@ export default function UserInterviewsPage({}: {}) {
     fetchInterviews();
   }, []);
 
+  const totalPages = Math.ceil(allData.length / PAGE_SIZE);
+
+  const paginatedData = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    const end = start + PAGE_SIZE;
+    return allData.slice(start, end);
+  }, [allData, page]);
+
   if (loading) {
     return <LoadingSpinner size="xl" />;
   }
 
-  if (data.length === 0) {
+  if (allData.length === 0) {
     return <p className="text-gray-500">No interviews scheduled.</p>;
   }
 
@@ -59,7 +73,9 @@ export default function UserInterviewsPage({}: {}) {
     {
       header: "No",
       render: (_: Interview, index: number) => (
-        <div className="font-medium text-gray-800">{index + 1}</div>
+        <div className="font-medium text-gray-800">
+          {(page - 1) * PAGE_SIZE + index + 1}
+        </div>
       ),
     },
     {
@@ -120,18 +136,16 @@ export default function UserInterviewsPage({}: {}) {
     {
       header: "Action",
       render: (item: Interview) =>
-        ["SCHEDULED"].includes(item.interviewStatus) ? (
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                setSelectedInterviewId(item.interviewId);
-                setShowRequestReschedule(true);
-              }}
-              className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-green-700 bg-green-50 rounded-md hover:bg-green-100 transition-colors"
-            >
-              Request Reschedule
-            </button>
-          </div>
+        item.interviewStatus === "SCHEDULED" ? (
+          <button
+            onClick={() => {
+              setSelectedInterviewId(item.interviewId);
+              setShowRequestReschedule(true);
+            }}
+            className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-green-700 bg-green-50 rounded-md hover:bg-green-100 transition-colors"
+          >
+            Request Reschedule
+          </button>
         ) : (
           <span className="text-sm text-gray-400">No actions</span>
         ),
@@ -141,13 +155,21 @@ export default function UserInterviewsPage({}: {}) {
   return (
     <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
       <div className="px-6 py-5 border-b border-gray-200">
-        <h3 className="text-lg text-gray-900 font-semibold mb-4">Interviews</h3>
+        <h3 className="text-lg text-gray-900 font-semibold mb-4">
+          Interviews
+        </h3>
       </div>
 
       <Table
-        data={data}
+        data={paginatedData}
         columns={columns}
         keyExtractor={(item) => item.interviewId}
+      />
+
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
       />
 
       <ConfirmDialog

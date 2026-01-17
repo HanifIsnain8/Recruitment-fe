@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   getInterviewsByJob,
   reviewInterview,
@@ -12,6 +12,9 @@ import ReviewInterviewModal from "./ReviewInterviewModal";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import Table from "../ui/Table";
 import StatusBadge from "../ui/StatusBadge";
+import { Pagination } from "../ui/Pagination";
+
+const PAGE_SIZE = 5;
 
 export default function InterviewsTab({ jobId }: { jobId: string }) {
   const [selectedInterview, setSelectedInterview] = useState<any>(null);
@@ -23,11 +26,14 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
   const [showCompleteConfirm, setShowCompleteConfirm] = useState(false);
   const [completeLoading, setCompleteLoading] = useState(false);
 
+  const [page, setPage] = useState(1);
+
   const fetchInterviews = async () => {
     setLoading(true);
     try {
       const res = await getInterviewsByJob(jobId);
       setData(res);
+      setPage(1);
     } finally {
       setLoading(false);
     }
@@ -36,6 +42,13 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
   useEffect(() => {
     if (jobId) fetchInterviews();
   }, [jobId]);
+
+  const totalPages = Math.ceil(data.length / PAGE_SIZE);
+
+  const paginatedData = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return data.slice(start, start + PAGE_SIZE);
+  }, [data, page]);
 
   const handleReviewInterview = async (notes: string) => {
     if (!selectedInterview) return;
@@ -72,16 +85,29 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
   if (loading) {
     return <p className="text-gray-500">Loading interviews...</p>;
   }
-
+  
   if (data.length === 0) {
-    return <p className="text-gray-500">No interviews scheduled.</p>;
+    return (
+      <div className="bg-white p-8 rounded-lg border border-gray-200 shadow-sm">
+        <div className="text-center py-12">
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            No Interviews Scheduled
+          </h3>
+          <p className="text-gray-500">
+            Interviews for this job have not been scheduled yet.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   const columns = [
     {
       header: "No",
       render: (_: Interview, index: number) => (
-        <div className="font-medium text-gray-800">{index + 1}</div>
+        <div className="font-medium text-gray-800">
+          {(page - 1) * PAGE_SIZE + index + 1}
+        </div>
       ),
     },
     {
@@ -148,9 +174,12 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
     {
       header: "Action",
       render: (item: Interview) =>
-        ["SCHEDULED", "INTERVIEW", "COMPLETED", "RESCHEDULE_REQUESTED"].includes(
-          item.interviewStatus
-        ) ? (
+        [
+          "SCHEDULED",
+          "INTERVIEW",
+          "COMPLETED",
+          "RESCHEDULE_REQUESTED",
+        ].includes(item.interviewStatus) ? (
           <div className="flex gap-2">
             <button
               onClick={() => {
@@ -203,10 +232,12 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
       </div>
 
       <Table
-        data={data}
+        data={paginatedData}
         columns={columns}
         keyExtractor={(item) => item.interviewId}
       />
+
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
 
       {selectedInterview && (
         <RescheduleInterviewModal
