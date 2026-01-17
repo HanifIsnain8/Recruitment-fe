@@ -26,6 +26,7 @@ export function Sidebar({ role }: SidebarProps) {
     admin: [
       { label: "Dashboard", href: "/dashboard/admin" },
       { label: "Jobs", href: "/dashboard/admin/jobs" },
+      { label: "List of Applicants", href: "/dashboard/admin/applicant" },
       { label: "Profile", href: "/dashboard/admin/profile" },
     ],
   };

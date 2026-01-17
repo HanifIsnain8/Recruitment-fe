@@ -1,7 +1,7 @@
 import api from "@/lib/axios";
 
 export const getOffersByJob = async (jobId: string) => {
-  const res = await api.get(`/offers/job/${jobId}`);
+  const res = await api.get(`/offers?jobId=${jobId}`);
   return res.data.data;
 };
 

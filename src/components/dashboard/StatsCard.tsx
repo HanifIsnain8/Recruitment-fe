@@ -16,7 +16,7 @@ export default function StatsCard({ icon, value, label, color = 'blue' }: StatsC
   };
 
   return (
-    <div className={`bg-white rounded-lg shadow-sm p-6 border-t-4 ${colorClasses[color]}`}>
+    <div className={`bg-white rounded-lg shadow-sm p-6 border-t-4 ${colorClasses[color]} hover:shadow-md`}>
       <div className="flex items-center gap-4">
         <div className="text-gray-400">
           {icon}

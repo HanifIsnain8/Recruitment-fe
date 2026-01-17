@@ -13,10 +13,15 @@ import { Eye } from "lucide-react";
 import { JOB_TYPE_LABEL, EXPERIENCE_LABEL } from "@/lib/mappers/job";
 import { Job } from "@/types/job";
 import { Application } from "@/types/application";
-import { applyJob, getApplicationById } from "@/services/applicationServices";
+import {
+  applyJob,
+  getApplicationById,
+  updateApplication,
+} from "@/services/applicationServices";
 import ApplyJobModal from "@/components/jobs/ApplyJobModal";
 import RichTextSection from "@/components/shared/RichTextSection";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import UpdateApplicationModal from "@/components/jobs/UpdateApplicationModal";
 
 export default function JobDetailPage() {
   const { jobId } = useParams<{ jobId: string }>();
@@ -25,6 +30,7 @@ export default function JobDetailPage() {
   const [application, setApplication] = useState<Application | null>(null);
   const [loading, setLoading] = useState(true);
   const [showApplyModal, setShowApplyModal] = useState(false);
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
 
   const searchParams = useSearchParams();
   const applicationId = searchParams.get("applicationId");
@@ -59,9 +65,9 @@ export default function JobDetailPage() {
   }) => {
     try {
       setLoading(true);
-      await applyJob(jobId, files);
+      const applied = await applyJob(jobId, files);
+      setApplication(applied);
       setShowApplyModal(false);
-      router.refresh();
     } catch (err) {
       console.error(err);
     } finally {
@@ -69,9 +75,25 @@ export default function JobDetailPage() {
     }
   };
 
+  const handleUpdateApplication = async (files: {
+    motivation?: File;
+    cv?: File;
+    portfolio?: File;
+  }) => {
+    if (!application) return;
+
+    try {
+      setLoading(true);
+      const updated = await updateApplication(application.applicationId, files);
+      setApplication(updated);
+      setShowUpdateModal(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   if (loading) {
-    return;
-    <LoadingSpinner size="xl" />;
+    return <LoadingSpinner size="xl" />;
   }
 
   if (!job) {
@@ -93,7 +115,7 @@ export default function JobDetailPage() {
         <div className="lg:col-span-2 bg-white p-8 rounded-lg hover:shadow-xl border border-gray-200">
           <div className="mb-8 ">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              {job.position.positionName}
+              {job.title}
             </h1>
           </div>
 
@@ -169,8 +191,8 @@ export default function JobDetailPage() {
                       application.status === "ACCEPTED"
                         ? "text-green-600 bg-green-100 px-3 py-1 rounded"
                         : application.status === "REJECTED"
-                        ? "text-red-600 bg-red-100 px-3 py-1 rounded"
-                        : "text-white bg-blue-600 px-3 py-1 rounded"
+                          ? "text-red-600 bg-red-100 px-3 py-1 rounded"
+                          : "text-white bg-blue-600 px-3 py-1 rounded"
                     }`}
                   >
                     {application.status}
@@ -241,6 +263,15 @@ export default function JobDetailPage() {
                       <Eye className="w-5 h-5 text-gray-600" />
                     </a>
                   </div>
+
+                  {application.status === "APPLIED" && (
+                    <button
+                      onClick={() => setShowUpdateModal(true)}
+                      className="w-full mb-4 px-4 py-2 text-sm font-medium rounded-lg bg-yellow-500 text-white hover:bg-yellow-400 transition"
+                    >
+                      Update Application
+                    </button>
+                  )}
                 </div>
               </div>
             )}
@@ -303,6 +334,12 @@ export default function JobDetailPage() {
         open={showApplyModal}
         onClose={() => setShowApplyModal(false)}
         onSubmit={handleApplyJob}
+      />
+
+      <UpdateApplicationModal
+        open={showUpdateModal}
+        onClose={() => setShowUpdateModal(false)}
+        onSubmit={handleUpdateApplication}
       />
     </div>
   );

@@ -11,7 +11,7 @@ export const createInterview = async (body: {
 }
 
 export const getInterviewsByJob = async (jobId: string) => {
-  const res = await api.get(`/interviews/job/${jobId}`);
+  const res = await api.get(`/interviews?jobId=${jobId}`);
   return res.data.data;
 }
 

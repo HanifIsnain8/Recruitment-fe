@@ -19,17 +19,29 @@ export default function ApplyJobModal({
     cv?: File;
     portfolio?: File;
   }>({});
+  const MAX_SIZE = 10 * 1024 * 1024;
 
   if (!open) return null;
 
   const handleFileChange = (
     e: React.ChangeEvent<HTMLInputElement>,
-    field: "motivation" | "cv" | "portfolio"
+    field: "motivation" | "cv" | "portfolio",
   ) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setFormData((prev) => ({ ...prev, [field]: file }));
+    if (!file) return;
+
+    if (file.type !== "application/pdf") {
+      alert("Only PDF files are allowed");
+      e.target.value = "";
+      return;
     }
+    if (file.size > MAX_SIZE) {
+      alert("File size must be less than 10MB");
+      e.target.value = "";
+      return;
+    }
+
+    setFormData((prev) => ({ ...prev, [field]: file }));
   };
 
   const handleSubmit = () => {
@@ -68,11 +80,12 @@ export default function ApplyJobModal({
                 <input
                   id={item.id}
                   type="file"
+                  accept="application/pdf"
                   className="hidden"
                   onChange={(e) =>
                     handleFileChange(
                       e,
-                      item.field as "motivation" | "cv" | "portfolio"
+                      item.field as "motivation" | "cv" | "portfolio",
                     )
                   }
                 />
