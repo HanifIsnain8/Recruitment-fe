@@ -61,8 +61,8 @@ export default function RescheduleInterviewModal({
 
         <div className="space-y-4">
           <Input
-            label="Interview Type"
-            placeholder="Mengenal lebih jauh"
+            label="Stage"
+            placeholder="Techical, HR, etc."
             value={interviewType}
             onChange={(e) => setInterviewType(e.target.value)}
           />

@@ -92,7 +92,7 @@ export default function UserInterviewsPage() {
       ),
     },
     {
-      header: "Interview Type",
+      header: "Stage",
       render: (item: Interview) => (
         <div className="font-medium text-gray-800">{item.interviewType}</div>
       ),

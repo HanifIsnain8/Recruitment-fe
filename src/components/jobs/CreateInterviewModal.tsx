@@ -49,8 +49,8 @@ export default function CreateInterviewModal({
 
         <div className="space-y-4">
           <Input
-            label="Interview Type"
-            placeholder="Mengenal lebih jauh"
+            label="Stage"
+            placeholder="Technical, HR, etc."
             value={interviewType}
             onChange={(e) => setInterviewType(e.target.value)}
           />

@@ -85,7 +85,7 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
   if (loading) {
     return <p className="text-gray-500">Loading interviews...</p>;
   }
-  
+
   if (data.length === 0) {
     return (
       <div className="bg-white p-8 rounded-lg border border-gray-200 shadow-sm">
@@ -124,7 +124,7 @@ export default function InterviewsTab({ jobId }: { jobId: string }) {
       ),
     },
     {
-      header: "Interview Type",
+      header: "Stage",
       render: (item: Interview) => (
         <div className="font-medium text-gray-800">{item.interviewType}</div>
       ),
